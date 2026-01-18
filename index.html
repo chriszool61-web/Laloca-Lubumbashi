@@ -105,11 +105,24 @@
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'; // Ta clé complète ici
         const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        function showTab(id, el) {
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            if(el) el.classList.add('active');
+        // Ce code force l'affichage de l'onglet même si la connexion bug
+function showTab(id, el) {
+    // Cache toutes les sections
+    document.querySelectorAll('.section').forEach(s => {
+        s.style.display = 'none';
+        s.classList.remove('active');
+    });
+    
+    // Affiche la section demandée
+    const target = document.getElementById(id);
+    if (target) {
+        target.style.display = 'block';
+        target.classList.add('active');
+    }
+
+    // Met à jour le menu en bas
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if(el) el.classList.add('active');
         }
 
         async function login() {
