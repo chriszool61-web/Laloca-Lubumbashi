@@ -1,0 +1,17 @@
+{
+  "name": "LALOCA-LUBUMBASHI",
+  "short_name": "Laloca",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#D4AF37",
+  "description": "Application Pro de Chris Zool",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

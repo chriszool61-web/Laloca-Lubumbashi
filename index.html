@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LALOCA-LUBUMBASHI | Pro</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="/icon.jpg">
+    <meta name="theme-color" content="#D4AF37">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root { --black: #000000; --gold: #D4AF37; --white: #ffffff; --gray: #f8fafc; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--gray); margin: 0; padding-bottom: 80px; }
+
+        /* --- UI PRO --- */
+        .header { background: var(--black); color: var(--gold); padding: 18px; text-align: center; font-weight: 900; position: sticky; top: 0; z-index: 1000; border-bottom: 3px solid var(--gold); }
+        .section { display: none; padding: 15px; animation: fadeIn 0.3s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- CARDS --- */
+        .card { background: white; border-radius: 20px; margin-bottom: 20px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .card-img { width: 100%; height: 250px; object-fit: cover; }
+        .card-body { padding: 15px; }
+        .btn-pro { width: 100%; padding: 12px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
+        .btn-black { background: var(--black); color: var(--gold); }
+
+        /* --- CATEGORIES --- */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .cat-card { background: white; padding: 20px; border-radius: 15px; text-align: center; font-weight: bold; border: 1px solid #eee; }
+        .cat-card i { font-size: 25px; color: var(--gold); display: block; margin-bottom: 8px; }
+
+        /* --- DASHBOARD MES ACHATS --- */
+        .dash-card { background: var(--black); color: white; padding: 20px; border-radius: 20px; margin-bottom: 15px; }
+        .stat { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+        .stat b { color: var(--gold); }
+
+        /* --- NAV BAR --- */
+        .nav-bar { position: fixed; bottom: 0; width: 100%; background: white; display: flex; padding: 12px 0; border-top: 1px solid #eee; }
+        .nav-item { flex: 1; text-align: center; font-size: 10px; color: #94a3b8; cursor: pointer; }
+        .nav-item.active { color: var(--black); font-weight: bold; }
+        .nav-item i { font-size: 20px; display: block; margin-bottom: 4px; }
+
+        /* --- INSTALL BANNER --- */
+        #installBtn { position: fixed; top: 70px; left: 10px; right: 10px; background: var(--gold); color: black; padding: 10px; border-radius: 10px; text-align: center; font-weight: bold; z-index: 2000; display: none; }
+
+        .signature { text-align: center; padding: 20px; font-size: 11px; color: #aaa; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="installBtn" onclick="installApp()">📥 INSTALLER L'APPLICATION LALOCA</div>
+
+    <div class="header">LALOCA-LUBUMBASHI</div>
+
+    <div id="home" class="section active">
+        <div id="feed">Chargement...</div>
+        <div class="signature">CRÉÉ PAR CHRIS ZOOL</div>
+    </div>
+
+    <div id="categories" class="section">
+        <div class="grid">
+            <div class="cat-card"><i class="fas fa-home"></i>Maisons</div>
+            <div class="cat-card"><i class="fas fa-car"></i>Véhicules</div>
+            <div class="cat-card"><i class="fas fa-tshirt"></i>Habillement</div>
+            <div class="cat-card"><i class="fas fa-tint"></i>Eau à domicile</div>
+        </div>
+        <div class="signature">CRÉÉ PAR CHRIS ZOOL</div>
+    </div>
+
+    <div id="purchases" class="section">
+        <div class="dash-card">
+            <div class="stat">Commandes: <b id="cmdCount">0</b></div>
+            <div class="stat">Total Payé: <b id="totalVal">0 $</b></div>
+            <div class="stat" style="font-size:10px;">ID: <b id="userId">Non connecté</b></div>
+        </div>
+        <p style="text-align:center; color:#999;">Tout vos paiements se trouvent ici.</p>
+        <div class="signature">CRÉÉ PAR CHRIS ZOOL</div>
+    </div>
+
+    <div id="auth" class="section">
+        <div class="card" style="padding:30px; text-align:center;">
+            <img src="icon.png" width="80" style="border-radius:15px; margin-bottom:15px;">
+            <h3>Mon Compte</h3>
+            <button class="btn-pro btn-black" onclick="login()"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18"> Continuer avec Google</button>
+            <p style="font-size:12px; margin-top:15px;">Partenariats : 0839809764</p>
+        </div>
+        <div class="signature">CRÉÉ PAR CHRIS ZOOL</div>
+    </div>
+
+    <div class="nav-bar">
+        <div class="nav-item active" onclick="showTab('home', this)"><i class="fas fa-home"></i>Accueil</div>
+        <div class="nav-item" onclick="showTab('categories', this)"><i class="fas fa-th-large"></i>Catégories</div>
+        <div class="nav-item" onclick="showTab('purchases', this)"><i class="fas fa-shopping-cart"></i>Mes achats</div>
+        <div class="nav-item" onclick="showTab('auth', this)"><i class="fas fa-user"></i>Compte</div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://oqdhqgihfjisvpzfrtoi.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'; // Ta clé complète ici
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        function showTab(id, el) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if(el) el.classList.add('active');
+        }
+
+        async function login() {
+            await _supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+        }
+
+        // --- INSTALLATION PWA ---
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBtn').style.display = 'block';
+        });
+
+        async function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt = null;
+                document.getElementById('installBtn').style.display = 'none';
+            }
+        }
+
+        // --- CHARGEMENT DES DONNEES ---
+        async function loadData() {
+            const { data } = await _supabase.from('Annonces').select('*');
+            if(data) {
+                const feed = document.getElementById('feed');
+                feed.innerHTML = '';
+                data.forEach(a => {
+                    feed.innerHTML += `
+                        <div class="card">
+                            <img src="${a["image.url"]}" class="card-img">
+                            <div class="card-body">
+                                <b>${a.prix} $</b>
+                                <h3 style="margin:5px 0;">${a.titre}</h3>
+                                <p style="font-size:13px; color:#666;">${a.Description}</p>
+                                <button class="btn-pro btn-black" onclick="window.open('https://wa.me/243839809764')">CONTACTER</button>
+                            </div>
+                        </div>`;
+                });
+            }
+        }
+
+        _supabase.auth.onAuthStateChange((event, session) => {
+            if (session) document.getElementById('userId').innerText = session.user.email;
+        });
+
+        loadData();
+    </script>
+</body>
+</html>
